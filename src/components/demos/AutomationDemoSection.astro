@@ -1,0 +1,165 @@
+---
+import EyebrowTag from '../operator/EyebrowTag.astro';
+import DemoPoster from './DemoPoster.astro';
+import { automationDemoList } from '../../data/automation-demos';
+---
+
+<div class="op-demos">
+  <div class="op-demos-header" data-animate="fade-up">
+    <EyebrowTag label="WORKING DEMOS · 02 SYSTEMS" />
+    <h2 class="op-demos-h2">Watch the Automations in Action</h2>
+    <p class="op-demos-sub">
+      See how we've connected websites, AI, phone calls, and business software to turn incoming inquiries into booked appointments—automatically.
+    </p>
+  </div>
+
+  <div class="op-demos-grid" data-animate-stagger>
+    {automationDemoList.map((demo, i) => (
+      <a class="op-demo-card" href={demo.href}>
+        <div class="op-demo-card-header">
+          <span class="op-pulse-dot"></span>
+          <span class="op-mono">DEMO_{String(i + 1).padStart(2, '0')} · WORKING BUILD</span>
+        </div>
+        <DemoPoster youtubeUrl={demo.youtubeUrl} title={demo.title} duration={demo.duration} />
+        <div class="op-demo-card-body">
+          <h3>{demo.title}</h3>
+          <p>{demo.cardDescription}</p>
+          <div class="op-demo-card-meta">
+            <div>
+              <div class="op-mono op-demo-card-kicker">TECHNOLOGY</div>
+              <div class="op-demo-card-value">{demo.technology}</div>
+            </div>
+            <div>
+              <div class="op-mono op-demo-card-kicker">DURATION</div>
+              <div class="op-demo-card-value">{demo.duration}</div>
+            </div>
+          </div>
+        </div>
+        <div class="op-demo-card-foot op-mono">
+          SEE THE FULL PROJECT <span aria-hidden="true">→</span>
+        </div>
+      </a>
+    ))}
+  </div>
+</div>
+
+<style>
+  .op-demos {
+    margin-top: 56px;
+    padding-top: 40px;
+    border-top: 1px solid var(--op-rule);
+  }
+  .op-demos-header { max-width: 760px; margin-bottom: 28px; }
+  .op-demos-header :global(.op-eyebrow) { margin-bottom: 16px; }
+  .op-demos-h2 {
+    font-family: var(--op-font-display);
+    font-weight: 800;
+    font-size: clamp(30px, 3.4vw, 42px);
+    line-height: 1.05;
+    letter-spacing: var(--op-tracking-display);
+    color: var(--op-ink);
+    margin: 0 0 12px;
+    text-wrap: balance;
+  }
+  .op-demos-sub {
+    font-family: var(--op-font-body);
+    font-size: 15.5px;
+    line-height: 1.55;
+    font-weight: 500;
+    color: var(--op-navy-soft);
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .op-demos-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  @media (min-width: 800px) {
+    .op-demos-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .op-demo-card {
+    background: var(--op-paper);
+    border: var(--op-border);
+    border-radius: var(--op-radius);
+    overflow: hidden;
+    box-shadow: var(--op-shadow);
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    transition: transform var(--op-dur-hover) var(--op-ease), box-shadow var(--op-dur-hover) var(--op-ease);
+  }
+  .op-demo-card:hover {
+    transform: translate(-2px, -4px);
+    box-shadow: var(--op-shadow-lg);
+    color: inherit;
+  }
+  .op-demo-card:hover :global(.demo-poster-play) {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  .op-demo-card:focus-visible {
+    outline: 2px solid var(--op-orange);
+    outline-offset: 3px;
+  }
+  .op-demo-card-header {
+    background: var(--op-navy-deep);
+    color: var(--op-orange);
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: var(--op-border);
+    font-size: 10px;
+  }
+  .op-demo-card-body { padding: 20px 22px 18px; flex: 1; }
+  .op-demo-card-body h3 {
+    font-family: var(--op-font-display);
+    font-size: 22px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--op-ink);
+    margin: 0 0 8px;
+    font-weight: 800;
+    text-wrap: balance;
+  }
+  .op-demo-card-body p {
+    font-family: var(--op-font-body);
+    font-size: 14.5px;
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--op-navy-soft);
+    margin: 0 0 16px;
+    text-wrap: pretty;
+  }
+  .op-demo-card-meta {
+    display: grid;
+    grid-template-columns: 1.5fr 0.7fr;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--op-rule-soft);
+  }
+  .op-demo-card-kicker {
+    font-size: 8px;
+    color: var(--op-orange);
+    letter-spacing: 0.16em;
+    margin-bottom: 4px;
+  }
+  .op-demo-card-value {
+    font-family: var(--op-font-body);
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--op-ink);
+    line-height: 1.35;
+  }
+  .op-demo-card-foot {
+    padding: 12px 16px;
+    border-top: var(--op-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--op-ink);
+  }
+  .op-demo-card:hover .op-demo-card-foot span { color: var(--op-orange); }
+</style>

@@ -1,0 +1,99 @@
+---
+/**
+ * Linked-card poster. Does not load a YouTube player.
+ * The parent link is the click target.
+ */
+import { parseYouTubeId, youtubeThumbnailSet } from '../../lib/youtube';
+
+interface Props {
+  youtubeUrl?: string | null;
+  title: string;
+  duration?: string;
+}
+
+const { youtubeUrl = null, title, duration } = Astro.props;
+const videoId = parseYouTubeId(youtubeUrl);
+const thumbs = videoId ? youtubeThumbnailSet(videoId) : null;
+---
+
+<div class="demo-poster">
+  {thumbs ? (
+    <img
+      src={thumbs.src}
+      srcset={thumbs.jpgSrcset}
+      sizes="(max-width: 700px) 92vw, 560px"
+      alt=""
+      width="1280"
+      height="720"
+      loading="lazy"
+      decoding="async"
+      data-fallback={thumbs.fallback}
+    />
+  ) : (
+    <div class="demo-poster-empty" role="img" aria-label={`${title} preview coming soon`}></div>
+  )}
+  <span class="demo-poster-play" aria-hidden="true">
+    <svg viewBox="0 0 68 48" width="58" height="41">
+      <path class="demo-poster-play-bg" d="M 66.52,7.74 C 65.69,4.65 63.27,2.22 60.18,1.39 54.6,0 33.95,0 33.95,0 33.95,0 13.3,0 7.72,1.39 4.63,2.22 2.21,4.65 1.38,7.74 0,13.29 0,24 0,24 c 0,0 0,10.71 1.38,16.26 0.83,3.09 3.25,5.52 6.34,6.35 C 13.3,48 33.95,48 33.95,48 33.95,48 54.6,48 60.18,46.61 63.27,45.78 65.69,43.35 66.52,40.26 67.9,34.71 67.9,24 67.9,24 67.9,13.29 66.52,7.74 Z" />
+      <path d="M 45,24 27,14 v 20 z" fill="#fff" />
+    </svg>
+  </span>
+  {duration && <span class="op-mono demo-poster-time">{duration}</span>}
+  {!thumbs && <span class="op-mono demo-poster-soon">VIDEO COMING SOON</span>}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLImageElement>('.demo-poster img').forEach((img) => {
+    if (img.dataset.posterBound === 'true') return;
+    img.dataset.posterBound = 'true';
+    img.addEventListener('error', () => {
+      const fallback = img.dataset.fallback;
+      if (fallback && img.src !== fallback) {
+        img.srcset = '';
+        img.src = fallback;
+        return;
+      }
+      img.closest('.demo-poster')?.classList.add('is-missing');
+    });
+  });
+</script>
+
+<style>
+  .demo-poster {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 18% 20%, rgba(224, 112, 60, 0.38), transparent 46%),
+      linear-gradient(155deg, #16357a 0%, var(--op-navy-deep) 72%);
+  }
+  .demo-poster img,
+  .demo-poster-empty {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .demo-poster.is-missing img { opacity: 0.25; }
+  .demo-poster-play {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+    transition: transform var(--op-dur-hover) var(--op-ease);
+  }
+  .demo-poster-play-bg { fill: #cc0000; fill-opacity: 0.9; }
+  .demo-poster-time,
+  .demo-poster-soon {
+    position: absolute;
+    z-index: 1;
+    font-size: 10px;
+    color: var(--op-paper);
+    background: rgba(1, 20, 71, 0.82);
+    padding: 4px 7px;
+    letter-spacing: 0.08em;
+  }
+  .demo-poster-time { right: 10px; bottom: 10px; }
+  .demo-poster-soon { left: 10px; bottom: 10px; letter-spacing: 0.14em; }
+</style>

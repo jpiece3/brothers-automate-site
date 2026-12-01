@@ -5,6 +5,8 @@ import Footer from '../../components/Footer.astro';
 import TopUtilityStrip from '../../components/operator/TopUtilityStrip.astro';
 import EyebrowTag from '../../components/operator/EyebrowTag.astro';
 import MonoCTA from '../../components/operator/MonoCTA.astro';
+import DemoShowcase from '../../components/demos/DemoShowcase.astro';
+import { automationDemos } from '../../data/automation-demos';
 
 const SITE_URL = 'https://brothersautomate.com';
 const PAGE_URL = `${SITE_URL}/services/websites-seo`;
@@ -426,6 +428,14 @@ const reviewSchema = {
             </article>
           ))}
         </div>
+        <DemoShowcase
+          href={automationDemos.leadBooking.href}
+          title={automationDemos.leadBooking.title}
+          heading="See what happens after someone fills out your website form."
+          body="Watch how an estimate request automatically becomes a qualified lead, an organized CRM opportunity, and a booked appointment."
+          youtubeUrl={automationDemos.leadBooking.youtubeUrl}
+          duration={automationDemos.leadBooking.duration}
+        />
       </div>
     </section>
 

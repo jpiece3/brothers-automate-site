@@ -4,6 +4,8 @@ import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import VerticalHero from '../../components/verticals/VerticalHero.astro';
 import VerticalPainPoints from '../../components/verticals/VerticalPainPoints.astro';
+import DemoShowcase from '../../components/demos/DemoShowcase.astro';
+import { automationDemos } from '../../data/automation-demos';
 import VerticalSolution from '../../components/verticals/VerticalSolution.astro';
 import VerticalSystemsPreview from '../../components/verticals/VerticalSystemsPreview.astro';
 import VerticalSocialProof from '../../components/verticals/VerticalSocialProof.astro';
@@ -86,6 +88,20 @@ const breadcrumbSchema = {
       bottomStat={data.painPoints.bottomStat}
       conclusion={data.painPoints.conclusion}
     />
+    {data.slug === 'hvac' && (
+      <div class="v-demo">
+        <div class="container">
+          <DemoShowcase
+            href={automationDemos.phoneReceptionist.href}
+            title={automationDemos.phoneReceptionist.title}
+            heading="See an AI receptionist book an appointment."
+            body="Watch a working demonstration of an AI agent answering a customer inquiry, checking real calendar availability, and booking an estimate directly into a CRM."
+            youtubeUrl={automationDemos.phoneReceptionist.youtubeUrl}
+            duration={automationDemos.phoneReceptionist.duration}
+          />
+        </div>
+      </div>
+    )}
     <VerticalSolution
       headline={data.solution.headline}
       headlineHighlight={data.solution.headlineHighlight}
@@ -119,3 +135,11 @@ const breadcrumbSchema = {
   <script type="application/ld+json" set:html={JSON.stringify(serviceSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
 </Layout>
+
+<style>
+  .v-demo {
+    padding: 0 0 var(--space-3xl);
+    background: var(--bg-surface);
+  }
+  .v-demo :global(.demo-showcase) { margin-top: 0; }
+</style>

@@ -1,0 +1,93 @@
+---
+import DemoPoster from './DemoPoster.astro';
+
+interface Props {
+  href: string;
+  title: string;
+  heading: string;
+  body: string;
+  youtubeUrl?: string | null;
+  duration?: string;
+}
+
+const { href, title, heading, body, youtubeUrl = null, duration } = Astro.props;
+---
+
+<aside class="demo-showcase">
+  <a class="demo-showcase-card" href={href}>
+    <DemoPoster youtubeUrl={youtubeUrl} title={title} duration={duration} />
+    <div class="demo-showcase-copy">
+      <span class="op-mono demo-showcase-kicker">WORKING DEMO</span>
+      <h3>{heading}</h3>
+      <p>{body}</p>
+      <span class="op-mono demo-showcase-link">WATCH THE PROJECT →</span>
+    </div>
+  </a>
+</aside>
+
+<style>
+  .demo-showcase { margin-top: 28px; }
+  .demo-showcase-card {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 0;
+    background: var(--op-paper);
+    border: var(--op-border);
+    border-radius: var(--op-radius);
+    overflow: hidden;
+    box-shadow: var(--op-shadow);
+    text-decoration: none;
+    color: inherit;
+    transition: transform var(--op-dur-hover) var(--op-ease), box-shadow var(--op-dur-hover) var(--op-ease);
+  }
+  .demo-showcase-card:hover {
+    transform: translate(-2px, -3px);
+    box-shadow: var(--op-shadow-lg);
+    color: inherit;
+  }
+  .demo-showcase-card:focus-visible {
+    outline: 2px solid var(--op-orange);
+    outline-offset: 3px;
+  }
+  .demo-showcase-card :global(.demo-poster) { height: 100%; min-height: 124px; }
+  .demo-showcase-copy {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+  .demo-showcase-kicker {
+    font-size: 9px;
+    color: var(--op-orange);
+    letter-spacing: 0.16em;
+  }
+  .demo-showcase-copy h3 {
+    font-family: var(--op-font-display);
+    font-size: 18px;
+    line-height: 1.2;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--op-ink);
+    margin: 0;
+    text-wrap: balance;
+  }
+  .demo-showcase-copy p {
+    font-family: var(--op-font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--op-navy-soft);
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .demo-showcase-link {
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--op-ink);
+    letter-spacing: 0.12em;
+  }
+  .demo-showcase-card:hover .demo-showcase-link { color: var(--op-orange); }
+  @media (max-width: 700px) {
+    .demo-showcase-card { grid-template-columns: 1fr; }
+  }
+</style>

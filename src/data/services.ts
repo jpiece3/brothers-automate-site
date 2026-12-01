@@ -168,6 +168,7 @@ export const services: Record<string, ServiceData> = {
     relatedProjects: [
       { slug: 'quiz-funnels', name: 'Quiz Funnels', description: 'Qualify leads with interactive quizzes that score readiness and route hot prospects to your calendar automatically.' },
       { slug: 'signal-engine', name: 'Signal Engine', description: 'Score and prioritize your prospect list so follow-up starts with the leads most likely to close.' },
+      { slug: 'ai-lead-booking', name: 'AI Lead Qualification & Booking', description: 'Watch a working demo turn an estimate request into a qualified lead, a CRM opportunity, and a booked appointment.' },
     ],
 
     relatedIndustries: [
