@@ -1,0 +1,56 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import DemoProjectPage from '../../components/demos/DemoProjectPage.astro';
+import { automationDemos } from '../../data/automation-demos';
+import { parseYouTubeId, youtubeThumbnailSet } from '../../lib/youtube';
+
+const demo = automationDemos.leadBooking;
+const SITE_URL = 'https://brothersautomate.com';
+const pageUrl = `${SITE_URL}${demo.href}`;
+const videoId = parseYouTubeId(demo.youtubeUrl);
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+    { '@type': 'ListItem', position: 2, name: 'Projects', item: `${SITE_URL}/projects` },
+    { '@type': 'ListItem', position: 3, name: demo.title, item: pageUrl },
+  ],
+};
+
+const videoSchema = videoId && demo.youtubeUrl && demo.uploadDate
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'VideoObject',
+      name: demo.title,
+      description: demo.seoDescription,
+      thumbnailUrl: youtubeThumbnailSet(videoId).schema,
+      uploadDate: demo.uploadDate,
+      duration: demo.durationIso,
+      embedUrl: `https://www.youtube.com/embed/${videoId}`,
+      contentUrl: demo.youtubeUrl,
+      publisher: {
+        '@type': 'Organization',
+        name: 'Brothers Automate',
+        url: SITE_URL,
+      },
+    }
+  : null;
+---
+
+<Layout
+  title={demo.seoTitle}
+  description={demo.seoDescription}
+  canonicalUrl={pageUrl}
+>
+  <Header />
+  <main>
+    <DemoProjectPage demo={demo} />
+  </main>
+  <Footer />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+  {videoSchema && <script type="application/ld+json" set:html={JSON.stringify(videoSchema)} />}
+</Layout>

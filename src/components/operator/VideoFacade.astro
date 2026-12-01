@@ -2,69 +2,137 @@
 /**
  * VideoFacade — lightweight YouTube facade (no panel chrome).
  *
- * Shows the YouTube thumbnail with a play overlay; the real iframe only
- * loads on click (youtube-nocookie, autoplay), so a page with several of
- * these costs nothing on load. Safe to render many times on one page —
- * the bundled script binds every .op-vf instance once.
+ * Shows a thumbnail and play button. The iframe loads only after a click,
+ * so a page with several of these costs nothing on load.
  *
  * Props:
- *   videoId: string  required, the YouTube video ID (e.g. "oxRFshb7-Dw")
- *   title:   string  used for aria-label + iframe title
+ *   videoId:     YouTube id. Existing callers can keep passing this.
+ *   youtubeUrl:  watch, youtu.be, shorts, or embed URL. Preferred for new demos.
+ *   title:       accessible name and iframe title
+ *   duration:    optional visible duration, e.g. "1:01"
+ *
+ * When neither a valid id nor URL is available, renders a placeholder
+ * instead of an empty or broken player.
  */
+import { parseYouTubeId, youtubeThumbnailSet } from '../../lib/youtube';
+
 interface Props {
-  videoId: string;
+  videoId?: string;
+  youtubeUrl?: string | null;
   title?: string;
+  duration?: string;
 }
 
-const { videoId, title = 'Watch the build' } = Astro.props;
-
-const thumbJpg = `https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`;
-const thumbFallback = `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
-const webpSrcset = `https://i.ytimg.com/vi_webp/${videoId}/mqdefault.webp 320w, https://i.ytimg.com/vi_webp/${videoId}/sddefault.webp 640w, https://i.ytimg.com/vi_webp/${videoId}/maxresdefault.webp 1280w`;
-const jpgSrcset = `https://i.ytimg.com/vi/${videoId}/mqdefault.jpg 320w, https://i.ytimg.com/vi/${videoId}/sddefault.jpg 640w, https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg 1280w`;
-const thumbSizes = '(max-width: 700px) 92vw, (max-width: 1024px) 46vw, 380px';
+const { videoId, youtubeUrl = null, title = 'Watch the build', duration } = Astro.props;
+const resolvedId = videoId || parseYouTubeId(youtubeUrl);
+const thumbs = resolvedId ? youtubeThumbnailSet(resolvedId) : null;
+const thumbSizes = '(max-width: 700px) 92vw, (max-width: 1024px) 46vw, 720px';
 ---
 
-<div class="op-vf" data-video-id={videoId} data-title={title}>
-  <button class="op-vf-trigger" type="button" aria-label={`Play video: ${title}`}>
-    <picture>
-      <source type="image/webp" srcset={webpSrcset} sizes={thumbSizes} />
-      <img
-        src={thumbJpg}
-        srcset={jpgSrcset}
-        sizes={thumbSizes}
-        loading="lazy"
-        decoding="async"
-        alt={`${title} video thumbnail`}
-        onerror={`this.onerror=null;this.srcset='';this.src='${thumbFallback}';`}
-        width="1280"
-        height="720"
-      />
-    </picture>
-    <span class="op-vf-play" aria-hidden="true">
-      <svg viewBox="0 0 68 48" width="58" height="41">
-        <path class="op-vf-play-bg" d="M 66.52,7.74 C 65.69,4.65 63.27,2.22 60.18,1.39 54.6,0 33.95,0 33.95,0 33.95,0 13.3,0 7.72,1.39 4.63,2.22 2.21,4.65 1.38,7.74 0,13.29 0,24 0,24 c 0,0 0,10.71 1.38,16.26 0.83,3.09 3.25,5.52 6.34,6.35 C 13.3,48 33.95,48 33.95,48 33.95,48 54.6,48 60.18,46.61 63.27,45.78 65.69,43.35 66.52,40.26 67.9,34.71 67.9,24 67.9,24 67.9,13.29 66.52,7.74 Z" />
-        <path d="M 45,24 27,14 v 20 z" fill="#fff" />
-      </svg>
-    </span>
-  </button>
+<div
+  class:list={['op-vf', { 'op-vf--empty': !resolvedId }]}
+  data-video-id={resolvedId}
+  data-title={title}
+>
+  {resolvedId && thumbs ? (
+    <button class="op-vf-trigger" type="button" aria-label={`Play video: ${title}${duration ? `, ${duration}` : ''}`}>
+      <picture>
+        <source type="image/webp" srcset={thumbs.webpSrcset} sizes={thumbSizes} />
+        <img
+          src={thumbs.src}
+          srcset={thumbs.jpgSrcset}
+          sizes={thumbSizes}
+          loading="lazy"
+          decoding="async"
+          alt=""
+          width="1280"
+          height="720"
+        />
+      </picture>
+      <span class="op-vf-play" aria-hidden="true">
+        <svg viewBox="0 0 68 48" width="58" height="41">
+          <path class="op-vf-play-bg" d="M 66.52,7.74 C 65.69,4.65 63.27,2.22 60.18,1.39 54.6,0 33.95,0 33.95,0 33.95,0 13.3,0 7.72,1.39 4.63,2.22 2.21,4.65 1.38,7.74 0,13.29 0,24 0,24 c 0,0 0,10.71 1.38,16.26 0.83,3.09 3.25,5.52 6.34,6.35 C 13.3,48 33.95,48 33.95,48 33.95,48 54.6,48 60.18,46.61 63.27,45.78 65.69,43.35 66.52,40.26 67.9,34.71 67.9,24 67.9,24 67.9,13.29 66.52,7.74 Z" />
+          <path d="M 45,24 27,14 v 20 z" fill="#fff" />
+        </svg>
+      </span>
+      <span class="op-vf-status op-mono" aria-live="polite"></span>
+    </button>
+  ) : (
+    <div class="op-vf-placeholder" role="img" aria-label={`${title}. Video coming soon.`}>
+      <span class="op-vf-play" aria-hidden="true">
+        <svg viewBox="0 0 68 48" width="58" height="41">
+          <path class="op-vf-play-bg" d="M 66.52,7.74 C 65.69,4.65 63.27,2.22 60.18,1.39 54.6,0 33.95,0 33.95,0 33.95,0 13.3,0 7.72,1.39 4.63,2.22 2.21,4.65 1.38,7.74 0,13.29 0,24 0,24 c 0,0 0,10.71 1.38,16.26 0.83,3.09 3.25,5.52 6.34,6.35 C 13.3,48 33.95,48 33.95,48 33.95,48 54.6,48 60.18,46.61 63.27,45.78 65.69,43.35 66.52,40.26 67.9,34.71 67.9,24 67.9,24 67.9,13.29 66.52,7.74 Z" />
+          <path d="M 45,24 27,14 v 20 z" fill="#fff" />
+        </svg>
+      </span>
+      <span class="op-mono op-vf-placeholder-label">VIDEO COMING SOON</span>
+    </div>
+  )}
+  {duration && <span class="op-vf-duration op-mono">{duration}</span>}
 </div>
 
 <script>
-  document.querySelectorAll('.op-vf').forEach(function (panel) {
-    var trigger = panel.querySelector('.op-vf-trigger');
+  const FALLBACK_SUFFIX = '/hqdefault.jpg';
+
+  document.querySelectorAll<HTMLElement>('.op-vf').forEach((panel) => {
+    if (panel.dataset.bound === 'true') return;
+    panel.dataset.bound = 'true';
+
+    const img = panel.querySelector('img');
+    if (img) {
+      if (!img.complete) panel.classList.add('op-vf--loading');
+      const markReady = () => panel.classList.remove('op-vf--loading');
+      const markError = () => {
+        panel.classList.remove('op-vf--loading');
+        panel.classList.add('op-vf--error');
+        const status = panel.querySelector('.op-vf-status');
+        if (status) status.textContent = 'Preview unavailable';
+      };
+      img.addEventListener('load', () => {
+        if (img.naturalWidth > 0) markReady();
+      });
+      img.addEventListener('error', () => {
+        if (!img.dataset.fallback) {
+          img.dataset.fallback = '1';
+          img.srcset = '';
+          const videoId = panel.getAttribute('data-video-id');
+          if (videoId) img.src = `https://i.ytimg.com/vi/${videoId}${FALLBACK_SUFFIX}`;
+          else markError();
+          return;
+        }
+        markError();
+      });
+      if (img.complete) {
+        if (img.naturalWidth > 0) markReady();
+      }
+    }
+
+    const trigger = panel.querySelector<HTMLButtonElement>('.op-vf-trigger');
     if (!trigger) return;
-    trigger.addEventListener('click', function () {
-      var videoId = panel.getAttribute('data-video-id');
-      var title = panel.getAttribute('data-title') || 'Video';
-      if (!videoId) return;
-      var iframe = document.createElement('iframe');
-      iframe.src = 'https://www.youtube-nocookie.com/embed/' + videoId + '?autoplay=1&rel=0&modestbranding=1';
+    trigger.addEventListener('click', () => {
+      const videoId = panel.getAttribute('data-video-id');
+      const title = panel.getAttribute('data-title') || 'Video';
+      if (!videoId || panel.dataset.playing === 'true') return;
+      panel.dataset.playing = 'true';
+      panel.classList.add('op-vf--loading');
+      const status = panel.querySelector('.op-vf-status');
+      if (status) status.textContent = 'Loading video';
+
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
       iframe.title = title;
       iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      iframe.setAttribute('allowfullscreen', '');
-      iframe.loading = 'lazy';
+      iframe.allowFullscreen = true;
       iframe.className = 'op-vf-iframe';
+      iframe.addEventListener('load', () => {
+        panel.classList.remove('op-vf--loading');
+        if (status) status.textContent = '';
+      });
+      iframe.addEventListener('error', () => {
+        panel.classList.remove('op-vf--loading');
+        panel.classList.add('op-vf--error');
+        if (status) status.textContent = 'Video could not load';
+      });
       trigger.replaceWith(iframe);
     });
   });
@@ -79,7 +147,8 @@ const thumbSizes = '(max-width: 700px) 92vw, (max-width: 1024px) 46vw, 380px';
     background: var(--op-navy-deep);
     border-bottom: var(--op-border);
   }
-  .op-vf-trigger {
+  .op-vf-trigger,
+  .op-vf-placeholder {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -87,18 +156,23 @@ const thumbSizes = '(max-width: 700px) 92vw, (max-width: 1024px) 46vw, 380px';
     border: 0;
     padding: 0;
     margin: 0;
-    cursor: pointer;
-    background: var(--op-navy-deep);
+    background:
+      radial-gradient(circle at 20% 20%, rgba(224, 112, 60, 0.35), transparent 42%),
+      linear-gradient(160deg, var(--op-navy) 0%, var(--op-navy-deep) 70%);
     display: block;
     overflow: hidden;
   }
+  .op-vf-trigger { cursor: pointer; }
   .op-vf-trigger img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform var(--op-dur-hover) var(--op-ease), filter var(--op-dur-hover) var(--op-ease);
+    opacity: 0;
+    transition: transform var(--op-dur-hover) var(--op-ease), filter var(--op-dur-hover) var(--op-ease), opacity 180ms ease;
   }
+  .op-vf:not(.op-vf--loading) .op-vf-trigger img { opacity: 1; }
+  .op-vf--error .op-vf-trigger img { opacity: 0.2; }
   .op-vf-trigger:hover img {
     transform: scale(1.03);
     filter: brightness(1.05);
@@ -128,6 +202,54 @@ const thumbSizes = '(max-width: 700px) 92vw, (max-width: 1024px) 46vw, 380px';
     fill: var(--op-orange);
     fill-opacity: 1;
   }
+  .op-vf-placeholder {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 16px;
+  }
+  .op-vf-placeholder-label {
+    position: relative;
+    z-index: 1;
+    font-size: 10px;
+    color: var(--op-cream);
+    letter-spacing: 0.16em;
+    background: rgba(1, 20, 71, 0.72);
+    border: 1px solid rgba(244, 238, 226, 0.35);
+    padding: 6px 8px;
+  }
+  .op-vf-duration {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 2;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: var(--op-paper);
+    background: rgba(1, 20, 71, 0.82);
+    border-radius: 3px;
+    padding: 4px 7px;
+    pointer-events: none;
+  }
+  .op-vf-status {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 2;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--op-paper);
+  }
+  .op-vf--loading::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.08) 45%, transparent 70%);
+    background-size: 200% 100%;
+    animation: op-vf-shimmer 1.1s linear infinite;
+    pointer-events: none;
+  }
+  .op-vf--error .op-vf-status { color: var(--op-orange); }
   .op-vf :global(.op-vf-iframe) {
     position: absolute;
     inset: 0;
@@ -135,5 +257,16 @@ const thumbSizes = '(max-width: 700px) 92vw, (max-width: 1024px) 46vw, 380px';
     height: 100%;
     border: 0;
     display: block;
+    background: #000;
+  }
+  @keyframes op-vf-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .op-vf--loading::after,
+    .op-vf-trigger img,
+    .op-vf-play,
+    .op-vf-play-bg { animation: none; transition: none; }
   }
 </style>
